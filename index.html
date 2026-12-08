@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="rating" content="adult">
+<title>Pakua App (18+)</title>
+<link rel="icon" href="1.jpg">
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:16px;
+       color:#fff;font-family:system-ui,sans-serif;text-align:center;
+       background:radial-gradient(circle at 20% 10%,#6b0f3a,transparent 55%),
+                  radial-gradient(circle at 85% 90%,#3b1270,transparent 55%),#0b0710}
+  main{width:100%;max-width:380px;padding:32px 24px;border-radius:24px;
+       background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);
+       backdrop-filter:blur(14px);box-shadow:0 20px 60px rgba(0,0,0,.55);animation:in .5s ease}
+  @keyframes in{from{opacity:0;transform:translateY(20px)}}
+  .badge{width:88px;height:88px;margin:0 auto 20px;border-radius:50%;display:grid;place-items:center;
+         font-size:28px;font-weight:800;border:3px solid #ff3d7f;
+         box-shadow:0 0 24px #ff3d7f,inset 0 0 16px rgba(255,61,127,.6)}
+  .icon{display:block;width:96px;height:96px;margin:0 auto 20px;border-radius:24px;object-fit:cover;
+        border:3px solid #ff3d7f;box-shadow:0 0 24px #ff3d7f}
+  h1{margin:0 0 8px;font-size:26px}
+  p{color:#d9cfe3;line-height:1.5}
+  .btn{display:block;width:100%;margin-top:12px;padding:15px;border:0;border-radius:999px;
+       font:700 16px system-ui,sans-serif;text-decoration:none;color:#fff;cursor:pointer;
+       background:linear-gradient(90deg,#ff3d7f,#9b3dff);box-shadow:0 8px 24px rgba(255,61,127,.4);
+       transition:transform .15s}
+  .btn:hover,.btn:focus-visible{transform:scale(1.03)}
+  .alt{background:transparent;border:1px solid rgba(255,255,255,.3);box-shadow:none}
+  ol{text-align:left;margin:24px 0 0;padding:16px 16px 16px 34px;border-radius:14px;
+     background:rgba(0,0,0,.3);color:#d9cfe3;font-size:14px;line-height:1.8}
+  small{display:block;margin-top:18px;color:#a599b3}
+  [hidden]{display:none!important}
+  @media (prefers-reduced-motion:reduce){main{animation:none}.btn{transition:none}}
+</style>
+</head>
+<body>
+
+<main id="gate">
+  <img class="icon" src="1.jpg" alt="Icon ya app">
+  <h1>Watu Wazima Pekee</h1>
+  <p>Thibitisha kuwa una miaka 18 au zaidi ili uendelee.</p>
+  <button class="btn" id="yes">Ndiyo, nina miaka 18+</button>
+  <button class="btn alt" id="no">Hapana, ondoka</button>
+</main>
+
+<main id="download" hidden>
+  <img class="icon" src="1.jpg" alt="Icon ya app">
+  <h1>Pakua App Yetu</h1>
+  <p>App ya Android kwa watu wazima.</p>
+  <a class="btn" href="xxx.apk" download>⬇️ Pakua APK</a>
+  <ol>
+    <li>Bonyeza <b>Pakua APK</b></li>
+    <li>Fungua faili lililopakuliwa</li>
+  </ol>
+  <small>Kwa miaka 18+ pekee.</small>
+</main>
+
+<script>
+  document.getElementById('yes').onclick = function () {
+    document.getElementById('gate').hidden = true;
+    document.getElementById('download').hidden = false;
+  };
+  document.getElementById('no').onclick = function () {
+    location.replace('https://www.google.com');
+  };
+</script>
+</body>
+</html>
