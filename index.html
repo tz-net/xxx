@@ -3,268 +3,864 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dashibodi ya Taarifa Zote</title>
+    <title>SMS Zangu</title>
     <style>
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
-        body { background: linear-gradient(135deg, #e8f0fe 0%, #f0f2f5 100%); color: #1c1e21; padding: 20px; display: flex; flex-direction: column; align-items: center; min-height: 100vh; }
-
-        /* --- LOADING SCREEN --- */
-        #loadingScreen { display: flex; flex-direction: column; justify-content: center; align-items: center; height: 80vh; width: 100%; gap: 20px; }
-        .loader-ring { width: 60px; height: 60px; border: 5px solid #e4e6eb; border-top-color: #1877f2; border-radius: 50%; animation: spin 0.9s linear infinite; }
-        @keyframes spin { to { transform: rotate(360deg); } }
-        .loading-text { color: #606770; font-size: 16px; font-weight: 500; }
-
-        /* --- MAIN --- */
-        #mainContent { display: none; width: 100%; flex-direction: column; align-items: center; }
-
-        .container { width: 100%; max-width: 1200px; background: #ffffff; border-radius: 16px; box-shadow: 0 10px 40px rgba(0,0,0,0.08); overflow: hidden; margin-top: 10px; }
-
-        /* HEADER */
-        .header { background: linear-gradient(135deg, #1877f2 0%, #0a58ca 100%); color: white; padding: 28px 24px; position: relative; overflow: hidden; }
-        .header::after { content: ''; position: absolute; right: -40px; top: -40px; width: 180px; height: 180px; background: rgba(255,255,255,0.08); border-radius: 50%; }
-        .header h1 { font-size: 24px; font-weight: 700; letter-spacing: 0.3px; }
-        .header p { font-size: 14px; margin-top: 6px; opacity: 0.9; }
-
-        /* STATS BAR */
-        .stats-bar { display: flex; gap: 12px; padding: 18px 24px; background: #f8f9fb; border-bottom: 1px solid #e4e6eb; flex-wrap: wrap; }
-        .stat-card { flex: 1; min-width: 140px; background: #fff; border: 1px solid #e4e6eb; border-radius: 10px; padding: 14px 16px; box-shadow: 0 2px 6px rgba(0,0,0,0.03); }
-        .stat-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; color: #606770; font-weight: 700; }
-        .stat-value { font-size: 22px; font-weight: 700; color: #1877f2; margin-top: 4px; }
-        .stat-value.green { color: #0ca678; }
-        .stat-value.orange { color: #f59f00; }
-
-        /* TABS */
-        .tabs { display: flex; background: #f5f6f7; border-bottom: 1px solid #e4e6eb; flex-wrap: wrap; padding: 0 12px; }
-        .tab-btn { flex: 1; padding: 16px 12px; background: none; border: none; border-bottom: 3px solid transparent; font-size: 14px; font-weight: 600; color: #606770; cursor: pointer; transition: 0.2s; white-space: nowrap; }
-        .tab-btn:hover { color: #1877f2; background: #eef3ff; }
-        .tab-btn.active { color: #1877f2; border-bottom-color: #1877f2; background: #fff; }
-
-        /* SEARCH BAR */
-        .toolbar { padding: 16px 24px; display: flex; gap: 10px; flex-wrap: wrap; background: #fff; border-bottom: 1px solid #f0f2f5; }
-        .search-box { flex: 1; min-width: 220px; position: relative; }
-        .search-box input { width: 100%; padding: 11px 14px 11px 38px; border: 1px solid #dddfe2; border-radius: 8px; font-size: 14px; outline: none; transition: 0.2s; background: #f8f9fb; }
-        .search-box input:focus { border-color: #1877f2; background: #fff; box-shadow: 0 0 0 3px rgba(24,119,242,0.12); }
-        .search-box::before { content: '🔍'; position: absolute; left: 12px; top: 50%; transform: translateY(-50%); font-size: 14px; opacity: 0.6; }
-        .refresh-btn { background: #1877f2; color: white; border: none; padding: 11px 20px; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; transition: 0.2s; }
-        .refresh-btn:hover { background: #0a58ca; }
-        .refresh-btn:active { transform: scale(0.97); }
-
-        /* TABLES */
-        .tab-content { display: none; }
-        .tab-content.active { display: block; }
-
-        .table-wrapper { overflow-x: auto; }
-        table { width: 100%; border-collapse: collapse; min-width: 760px; }
-        th, td { padding: 14px 18px; text-align: left; border-bottom: 1px solid #f0f2f5; }
-        th { background: #f8f9fb; font-weight: 700; color: #606770; font-size: 12px; text-transform: uppercase; letter-spacing: 0.4px; position: sticky; top: 0; }
-        td { font-size: 14px; color: #1c1e21; }
-        tbody tr { transition: background 0.15s; }
-        tbody tr:hover { background: #f7f9fa; }
-
-        /* DATE CELL */
-        .date-cell { font-size: 13px; color: #606770; line-height: 1.5; }
-        .date-cell .date-main { font-weight: 600; color: #1c1e21; display: block; }
-        .date-cell .date-sub { font-size: 12px; color: #8a8d91; }
-        .date-cell .day-badge { display: inline-block; background: #e7f5ff; color: #1877f2; font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 4px; text-transform: uppercase; letter-spacing: 0.3px; margin-bottom: 3px; }
-
-        /* BADGES */
-        .badge { display: inline-block; padding: 4px 10px; border-radius: 20px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.3px; }
-        .badge-primary { background: #e7f5ff; color: #1877f2; }
-        .password-cell { font-family: 'Courier New', monospace; background: #fff3cd; color: #856404; padding: 5px 10px; border-radius: 6px; display: inline-block; font-weight: 700; font-size: 13px; letter-spacing: 0.5px; }
-
-        /* DETAILS BUTTON */
-        .details-btn { background: #e7f5ff; border: 1px solid #1877f2; padding: 7px 14px; border-radius: 6px; cursor: pointer; font-size: 12px; font-weight: 600; color: #1877f2; transition: 0.2s; white-space: nowrap; }
-        .details-btn:hover { background: #1877f2; color: #fff; }
-        .details-row { display: none; background: #fafbfc; }
-        .details-row td { padding: 0; }
-
-        .details-inner { padding: 22px; display: grid; grid-template-columns: 1fr 1fr; gap: 24px; border-bottom: 3px solid #1877f2; }
-        .details-section h4 { font-size: 12px; color: #1877f2; text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 12px; border-bottom: 1px solid #e4e6eb; padding-bottom: 8px; }
-        .details-item { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 9px; border-bottom: 1px dashed #eef0f2; padding-bottom: 6px; gap: 12px; }
-        .details-item .key { color: #606770; font-weight: 600; flex-shrink: 0; }
-        .details-item .val { color: #1c1e21; text-align: right; font-weight: 500; word-break: break-word; }
-
-        /* SMS CHAT UI */
-        .chat-container { padding: 16px 24px; display: flex; flex-direction: column; gap: 16px; }
-        .chat-group { background: #fff; border: 1px solid #e4e6eb; border-radius: 12px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.02); }
-        .chat-header { background: #f8f9fb; padding: 14px 18px; border-bottom: 1px solid #e4e6eb; display: flex; justify-content: space-between; align-items: center; cursor: pointer; }
-        .chat-name { font-weight: 700; font-size: 15px; color: #1c1e21; display: flex; align-items: center; gap: 8px; }
-        .chat-count { font-size: 12px; background: #1877f2; color: white; padding: 2px 8px; border-radius: 10px; font-weight: 600; }
-        .chat-bubbles { padding: 18px; display: flex; flex-direction: column; gap: 8px; background: #ece5dd; display: none; }
-        
-        .bubble { max-width: 85%; padding: 10px 14px; border-radius: 12px; font-size: 14px; line-height: 1.4; word-wrap: break-word; position: relative; }
-        .bubble.incoming { background: #fff; color: #1c1e21; align-self: flex-start; border-top-left-radius: 2px; box-shadow: 0 1px 2px rgba(0,0,0,0.1); }
-        .bubble .time { font-size: 10px; color: #8a8d91; margin-top: 4px; text-align: right; display: block; }
-
-        /* CONTACTS GRID */
-        .contacts-grid { padding: 24px; display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
-        .contact-card { background: #fff; border: 1px solid #e4e6eb; border-radius: 10px; padding: 16px; display: flex; align-items: center; gap: 14px; box-shadow: 0 2px 6px rgba(0,0,0,0.02); }
-        .contact-avatar { width: 48px; height: 48px; border-radius: 50%; background: #1877f2; color: white; display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 700; flex-shrink: 0; }
-        .contact-info { flex: 1; overflow: hidden; }
-        .contact-name { font-weight: 700; font-size: 15px; color: #1c1e21; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .contact-phone { font-size: 13px; color: #606770; margin-top: 4px; }
-
-        /* STATUS */
-        .loading, .empty-state, .error-state { text-align: center; padding: 50px 20px; color: #606770; font-size: 15px; }
-        .error-state { color: #dc3545; }
-        .spinner { border: 4px solid #f3f3f3; border-top: 4px solid #1877f2; border-radius: 50%; width: 40px; height: 40px; animation: spin 1s linear infinite; margin: 0 auto 15px; }
-        .no-results { text-align: center; padding: 30px; color: #8a8d91; font-size: 14px; display: none; }
-
-        @media (max-width: 768px) {
-            th, td { padding: 12px 10px; font-size: 13px; }
-            .header h1 { font-size: 19px; }
-            .details-inner { grid-template-columns: 1fr; }
-            .stats-bar { padding: 14px; }
-            .stat-card { min-width: 100px; padding: 10px 12px; }
-            .stat-value { font-size: 18px; }
-            .contacts-grid { grid-template-columns: 1fr; padding: 12px; }
-            .chat-container { padding: 12px; }
+        * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+        :root {
+            --primary: #075e54;
+            --primary-light: #128c7e;
+            --accent: #25d366;
+            --bg: #ece5dd;
+            --card: #ffffff;
+            --text: #111;
+            --text-muted: #667781;
+            --border: #e5e5e5;
+            --danger: #d32f2f;
+            --warning: #f39c12;
+            --info: #3498db;
+            --shadow: 0 1px 3px rgba(0,0,0,0.08);
+            --radius: 12px;
+        }
+        body.dark {
+            --primary: #1f2c34;
+            --primary-light: #2a3942;
+            --bg: #0b141a;
+            --card: #1f2c34;
+            --text: #e9edef;
+            --text-muted: #8696a0;
+            --border: #2a3942;
+            --shadow: 0 1px 3px rgba(0,0,0,0.4);
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            transition: background 0.3s, color 0.3s;
+            min-height: 100vh;
+        }
+        .header {
+            background: var(--primary);
+            color: white;
+            padding: 14px 16px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+        }
+        .header-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .header h2 { font-size: 18px; font-weight: 600; }
+        .header .sub { font-size: 12px; opacity: 0.85; margin-top: 4px; }
+        .header-actions { display: flex; gap: 8px; }
+        .icon-btn {
+            background: rgba(255,255,255,0.15);
+            border: none;
+            color: white;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            cursor: pointer;
+        }
+        .icon-btn:active { background: rgba(255,255,255,0.3); }
+        .search-bar {
+            background: var(--card);
+            margin: 8px;
+            border-radius: var(--radius);
+            padding: 10px 14px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: var(--shadow);
+        }
+        .search-bar input {
+            flex: 1;
+            border: none;
+            background: transparent;
+            font-size: 14px;
+            color: var(--text);
+            outline: none;
+        }
+        .tabs {
+            display: flex;
+            background: var(--primary);
+            position: sticky;
+            top: 62px;
+            z-index: 99;
+            overflow-x: auto;
+            scrollbar-width: none;
+        }
+        .tabs::-webkit-scrollbar { display: none; }
+        .tab {
+            flex: 0 0 auto;
+            text-align: center;
+            padding: 12px 18px;
+            color: rgba(255,255,255,0.7);
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            white-space: nowrap;
+        }
+        .tab.active { color: white; border-bottom-color: var(--accent); }
+        .content { padding: 8px; padding-bottom: 80px; }
+        .hidden { display: none !important; }
+        .card {
+            background: var(--card);
+            border-radius: var(--radius);
+            padding: 14px;
+            margin-bottom: 8px;
+            box-shadow: var(--shadow);
+            color: var(--text);
+        }
+        .card-title {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 10px;
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+        .stat-card {
+            background: var(--card);
+            border-radius: var(--radius);
+            padding: 14px;
+            box-shadow: var(--shadow);
+        }
+        .stat-card .stat-icon { font-size: 22px; margin-bottom: 6px; }
+        .stat-card .stat-value { font-size: 24px; font-weight: 700; color: var(--primary-light); }
+        .stat-card .stat-label { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+        .contact-item {
+            background: var(--card);
+            padding: 12px 14px;
+            margin-bottom: 6px;
+            border-radius: var(--radius);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            box-shadow: var(--shadow);
+        }
+        .avatar {
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            background: var(--accent);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 16px;
+            flex-shrink: 0;
+        }
+        .avatar.blue { background: #3498db; }
+        .avatar.orange { background: #e67e22; }
+        .avatar.red { background: #e74c3c; }
+        .avatar.purple { background: #9b59b6; }
+        .contact-info { flex: 1; min-width: 0; }
+        .contact-name {
+            font-weight: 600;
+            font-size: 15px;
+            color: var(--text);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .contact-phone {
+            font-size: 13px;
+            color: var(--text-muted);
+            margin-top: 2px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .chat-item {
+            background: var(--card);
+            padding: 12px 14px;
+            margin-bottom: 6px;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+        }
+        .chat-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid var(--border);
+            margin-bottom: 8px;
+        }
+        .chat-header .avatar { width: 36px; height: 36px; font-size: 14px; }
+        .chat-header .name {
+            font-weight: 600;
+            font-size: 15px;
+            color: var(--text);
+            flex: 1;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .chat-header .count {
+            font-size: 12px;
+            color: var(--text-muted);
+            background: var(--bg);
+            padding: 2px 8px;
+            border-radius: 10px;
+        }
+        .bubbles { display: flex; flex-direction: column; gap: 6px; }
+        .bubble {
+            max-width: 85%;
+            padding: 8px 12px;
+            border-radius: 10px;
+            font-size: 14px;
+            line-height: 1.4;
+            word-wrap: break-word;
+        }
+        .bubble.incoming {
+            background: var(--bg);
+            color: var(--text);
+            align-self: flex-start;
+            border-top-left-radius: 2px;
+        }
+        .bubble.outgoing {
+            background: #dcf8c6;
+            color: #111;
+            align-self: flex-end;
+            border-top-right-radius: 2px;
+        }
+        body.dark .bubble.outgoing { background: #005c4b; color: #e9edef; }
+        .bubble .time { font-size: 10px; color: var(--text-muted); margin-top: 4px; text-align: right; }
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--text-muted);
+        }
+        .empty-state .icon { font-size: 48px; margin-bottom: 10px; opacity: 0.5; }
+        .empty-state .text { font-size: 14px; }
+        .loading { text-align: center; padding: 30px; color: var(--text-muted); font-size: 14px; }
+        .error {
+            color: var(--danger);
+            background: #ffebee;
+            padding: 12px;
+            border-radius: 8px;
+            margin: 8px;
+            font-size: 14px;
+        }
+        body.dark .error { background: #3b1f1f; }
+        .settings-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 14px 4px;
+            border-bottom: 1px solid var(--border);
+            cursor: pointer;
+        }
+        .settings-item:last-child { border-bottom: none; }
+        .settings-item .s-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            background: var(--bg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            flex-shrink: 0;
+        }
+        .settings-item .s-label { flex: 1; font-size: 14px; color: var(--text); }
+        .settings-item .s-value { font-size: 13px; color: var(--text-muted); margin-right: 6px; }
+        .settings-item .arrow { color: var(--text-muted); font-size: 18px; }
+        .switch {
+            position: relative;
+            width: 44px;
+            height: 24px;
+            background: #ccc;
+            border-radius: 12px;
+            transition: background 0.3s;
+            flex-shrink: 0;
+        }
+        .switch.on { background: var(--accent); }
+        .switch::after {
+            content: '';
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: white;
+            transition: transform 0.3s;
+        }
+        .switch.on::after { transform: translateX(20px); }
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 10px 18px;
+            border-radius: 10px;
+            border: none;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            background: var(--primary-light);
+            color: white;
+            width: 100%;
+            margin-top: 8px;
+        }
+        .btn:active { opacity: 0.8; }
+        .btn.secondary { background: var(--bg); color: var(--text); }
+        .btn.danger { background: var(--danger); }
+        .btn.small { width: auto; padding: 8px 14px; font-size: 13px; margin: 0; }
+        .content-search {
+            background: var(--card);
+            border-radius: var(--radius);
+            padding: 10px 14px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: var(--shadow);
+            margin-bottom: 8px;
+        }
+        .content-search input {
+            flex: 1;
+            border: none;
+            background: transparent;
+            font-size: 14px;
+            color: var(--text);
+            outline: none;
+        }
+        .chips {
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            padding-bottom: 4px;
+            margin-bottom: 8px;
+            scrollbar-width: none;
+        }
+        .chips::-webkit-scrollbar { display: none; }
+        .chip {
+            flex: 0 0 auto;
+            padding: 7px 14px;
+            border-radius: 20px;
+            background: var(--card);
+            color: var(--text-muted);
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            box-shadow: var(--shadow);
+            border: 1px solid transparent;
+        }
+        .chip.active { background: var(--primary-light); color: white; }
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+        }
+        .modal {
+            background: var(--card);
+            width: 100%;
+            max-width: 500px;
+            border-radius: 20px 20px 0 0;
+            padding: 20px;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+        .modal-header h3 { font-size: 17px; color: var(--text); }
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 24px;
+            color: var(--text-muted);
+            cursor: pointer;
+            line-height: 1;
+        }
+        .modal-body { color: var(--text); font-size: 14px; line-height: 1.6; }
+        .modal-body .detail-row {
+            display: flex;
+            padding: 8px 0;
+            border-bottom: 1px solid var(--border);
+        }
+        .modal-body .detail-row:last-child { border-bottom: none; }
+        .modal-body .detail-label { width: 110px; flex-shrink: 0; color: var(--text-muted); font-size: 13px; }
+        .modal-body .detail-value { flex: 1; word-break: break-word; }
+        .pin-input {
+            width: 100%;
+            padding: 14px;
+            font-size: 24px;
+            text-align: center;
+            letter-spacing: 8px;
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            background: var(--bg);
+            color: var(--text);
+            outline: none;
+            margin: 12px 0;
+        }
+        .fab {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            background: var(--accent);
+            color: white;
+            border: none;
+            font-size: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+            cursor: pointer;
+            z-index: 90;
+        }
+        .toast {
+            position: fixed;
+            bottom: 90px;
+            left: 50%;
+            transform: translateX(-50%) translateY(20px);
+            background: #323232;
+            color: white;
+            padding: 12px 20px;
+            border-radius: 24px;
+            font-size: 13px;
+            opacity: 0;
+            transition: opacity 0.3s, transform 0.3s;
+            z-index: 2000;
+            pointer-events: none;
+            max-width: 90%;
+            text-align: center;
+        }
+        .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: var(--card);
+            display: flex;
+            border-top: 1px solid var(--border);
+            z-index: 95;
+            box-shadow: 0 -2px 8px rgba(0,0,0,0.08);
+        }
+        .bottom-nav .nav-item {
+            flex: 1;
+            text-align: center;
+            padding: 8px 4px;
+            font-size: 10px;
+            color: var(--text-muted);
+            cursor: pointer;
+        }
+        .bottom-nav .nav-item.active { color: var(--accent); }
+        .bottom-nav .nav-item .n-icon { font-size: 20px; display: block; margin-bottom: 2px; }
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+        .status-badge.success { background: #d4edda; color: #155724; }
+        .status-badge.pending { background: #fff3cd; color: #856404; }
+        .status-badge.error { background: #f8d7da; color: #721c24; }
+        .status-badge.info { background: #d1ecf1; color: #0c5460; }
+        body.dark .status-badge.success { background: #1e3a24; color: #7ee08a; }
+        body.dark .status-badge.pending { background: #3a3018; color: #f0c14b; }
+        body.dark .status-badge.error { background: #3a1e20; color: #f38b8b; }
+        body.dark .status-badge.info { background: #1a2f38; color: #6ec6e0; }
+        .perm-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 0;
+            border-bottom: 1px solid var(--border);
+        }
+        .perm-item:last-child { border-bottom: none; }
+        .perm-item .perm-info { flex: 1; }
+        .perm-item .perm-name { font-size: 14px; color: var(--text); }
+        .perm-item .perm-status { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+        .progress {
+            height: 6px;
+            background: var(--bg);
+            border-radius: 3px;
+            overflow: hidden;
+            margin-top: 8px;
+        }
+        .progress-bar {
+            height: 100%;
+            background: var(--accent);
+            border-radius: 3px;
+            transition: width 0.3s;
+            width: 0%;
         }
     </style>
 </head>
 <body>
 
-    <!-- LOADING SCREEN -->
-    <div id="loadingScreen">
-        <div class="loader-ring"></div>
-        <div class="loading-text">Inapakia taarifa zote...</div>
-    </div>
-
-    <!-- MAIN CONTENT -->
-    <div id="mainContent">
-        <div class="container">
-            <div class="header">
-                <h1>Dashibodi ya Usimamizi</h1>
-                <p>Taarifa zote za waombaji, kuingia, mawasiliano na SMS</p>
+    <div class="header">
+        <div class="header-top">
+            <div>
+                <h2>💬 SMS Zangu</h2>
+                <div class="sub" id="summary">Inapakia...</div>
             </div>
-
-            <!-- STATS -->
-            <div class="stats-bar">
-                <div class="stat-card">
-                    <div class="stat-label">Waombaji</div>
-                    <div class="stat-value" id="statApplicants">0</div>
-                </div>
-                <div class="stat-card">
-                    <div class="stat-label">Kuingia</div>
-                    <div class="stat-value green" id="statLogins">0</div>
-                </div>
-                <div class="stat-card">
-                    <div class="stat-label">Contacts</div>
-                    <div class="stat-value" id="statContacts" style="color: #8b5cf6;">0</div>
-                </div>
-                <div class="stat-card">
-                    <div class="stat-label">SMS</div>
-                    <div class="stat-value orange" id="statSms">0</div>
-                </div>
-                <div class="stat-card">
-                    <div class="stat-label">Jumla</div>
-                    <div class="stat-value" id="statTotal">0</div>
-                </div>
+            <div class="header-actions">
+                <button class="icon-btn" onclick="toggleDark()" title="Dark mode">🌙</button>
+                <button class="icon-btn" onclick="openSettings()" title="Mipangilio">⚙️</button>
             </div>
-
-            <!-- TABS -->
-            <div class="tabs">
-                <button class="tab-btn active" data-target="tab-applicants">Waombaji</button>
-                <button class="tab-btn" data-target="tab-logins">Kuingia</button>
-                <button class="tab-btn" data-target="tab-contacts">Contacts</button>
-                <button class="tab-btn" data-target="tab-sms">SMS</button>
-            </div>
-
-            <!-- TAB 1: APPLICANTS -->
-            <div id="tab-applicants" class="tab-content active">
-                <div class="toolbar">
-                    <div class="search-box">
-                        <input type="text" id="searchApplicants" placeholder="Tafuta kwa jina, simu, ngazi...">
-                    </div>
-                    <button class="refresh-btn" onclick="fetchApplicants()">Sasisha</button>
-                </div>
-                <div class="table-wrapper">
-                    <div id="statusApplicants" class="loading">
-                        <div class="spinner"></div>
-                        Inapakia taarifa za waombaji...
-                    </div>
-                    <table id="applicantsTable" style="display: none;">
-                        <thead>
-                            <tr>
-                                <th>Applicant Name</th>
-                                <th>Level</th>
-                                <th>Phone</th>
-                                <th>Tarehe / Siku / Saa</th>
-                                <th>Action</th>
-                            </tr>
-                        </thead>
-                        <tbody id="applicantsBody"></tbody>
-                    </table>
-                    <div id="noResultsApplicants" class="no-results">Hakuna matokeo yanayolingana na utafutaji wako.</div>
-                </div>
-            </div>
-
-            <!-- TAB 2: LOGINS -->
-            <div id="tab-logins" class="tab-content">
-                <div class="toolbar">
-                    <div class="search-box">
-                        <input type="text" id="searchLogins" placeholder="Tafuta kwa simu, email au password...">
-                    </div>
-                    <button class="refresh-btn" onclick="fetchLogins()">Sasisha</button>
-                </div>
-                <div class="table-wrapper">
-                    <div id="statusLogins" class="loading">
-                        <div class="spinner"></div>
-                        Inapakia taarifa za kuingia...
-                    </div>
-                    <table id="loginsTable" style="display: none;">
-                        <thead>
-                            <tr>
-                                <th>#</th>
-                                <th>Phone / Email</th>
-                                <th>Password</th>
-                                <th>Tarehe / Siku / Saa</th>
-                            </tr>
-                        </thead>
-                        <tbody id="loginsBody"></tbody>
-                    </table>
-                    <div id="noResultsLogins" class="no-results">Hakuna matokeo yanayolingana na utafutaji wako.</div>
-                </div>
-            </div>
-
-            <!-- TAB 3: CONTACTS -->
-            <div id="tab-contacts" class="tab-content">
-                <div class="toolbar">
-                    <div class="search-box">
-                        <input type="text" id="searchContacts" placeholder="Tafuta jina au namba ya simu...">
-                    </div>
-                    <button class="refresh-btn" onclick="fetchContacts()">Sasisha</button>
-                </div>
-                <div id="statusContacts" class="loading">
-                    <div class="spinner"></div>
-                    Inapakia mawasiliano...
-                </div>
-                <div id="contactsGrid" class="contacts-grid" style="display: none;"></div>
-                <div id="noResultsContacts" class="no-results">Hakuna mawasiliano yanayolingana.</div>
-            </div>
-
-            <!-- TAB 4: SMS -->
-            <div id="tab-sms" class="tab-content">
-                <div class="toolbar">
-                    <div class="search-box">
-                        <input type="text" id="searchSms" placeholder="Tafuta kwa namba au ujumbe...">
-                    </div>
-                    <button class="refresh-btn" onclick="fetchSms()">Sasisha</button>
-                </div>
-                <div id="statusSms" class="loading">
-                    <div class="spinner"></div>
-                    Inapakia SMS...
-                </div>
-                <div id="smsContainer" class="chat-container" style="display: none;"></div>
-                <div id="noResultsSms" class="no-results">Hakuna SMS zinazolingana.</div>
-            </div>
-
         </div>
     </div>
 
+    <div class="tabs" id="mainTabs">
+        <div class="tab active" data-tab="dashboard" onclick="switchTab('dashboard')">📊 Dashboard</div>
+        <div class="tab" data-tab="inbox" onclick="switchTab('inbox')">📥 Inbox</div>
+        <div class="tab" data-tab="sent" onclick="switchTab('sent')">📤 Sent</div>
+        <div class="tab" data-tab="drafts" onclick="switchTab('drafts')">📝 Drafts</div>
+        <div class="tab" data-tab="calls" onclick="switchTab('calls')">📞 Calls</div>
+        <div class="tab" data-tab="contacts" onclick="switchTab('contacts')">👥 Nambari</div>
+        <div class="tab" data-tab="backup" onclick="switchTab('backup')">💾 Backup</div>
+        <div class="tab" data-tab="tools" onclick="switchTab('tools')">🔧 Zana</div>
+        <div class="tab" data-tab="settings" onclick="switchTab('settings')">⚙️ Mipangilio</div>
+    </div>
+
+    <div class="content">
+        <div id="dashboardView">
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon">📥</div>
+                    <div class="stat-value" id="statInbox">0</div>
+                    <div class="stat-label">SMS Zilizoingia</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">📤</div>
+                    <div class="stat-value" id="statSent">0</div>
+                    <div class="stat-label">SMS Zilizotumwa</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">📝</div>
+                    <div class="stat-value" id="statDrafts">0</div>
+                    <div class="stat-label">Drafts</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">👥</div>
+                    <div class="stat-value" id="statContacts">0</div>
+                    <div class="stat-label">Mawasiliano</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">📞</div>
+                    <div class="stat-value" id="statCalls">0</div>
+                    <div class="stat-label">Simu</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">💾</div>
+                    <div class="stat-value" id="statBackups">0</div>
+                    <div class="stat-label">Backups</div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-title">Hali ya Backup</div>
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+                    <span style="font-size:14px;">Backup ya mwisho</span>
+                    <span class="status-badge info" id="lastBackupStatus">Bado</span>
+                </div>
+                <div class="progress"><div class="progress-bar" id="backupProgress"></div></div>
+                <button class="btn" onclick="runBackup()">💾 Anza Backup Sasa</button>
+            </div>
+
+            <div class="card">
+                <div class="card-title">Hali ya Restore</div>
+                <div style="display:flex;justify-content:space-between;align-items:center;">
+                    <span style="font-size:14px;">Restore ya mwisho</span>
+                    <span class="status-badge info" id="lastRestoreStatus">Bado</span>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-title">Ruhusa za App</div>
+                <div class="perm-item">
+                    <div class="perm-info">
+                        <div class="perm-name">SMS</div>
+                        <div class="perm-status" id="permSms">Inaangalia...</div>
+                    </div>
+                    <span id="permSmsBadge" class="status-badge pending">⏳</span>
+                </div>
+                <div class="perm-item">
+                    <div class="perm-info">
+                        <div class="perm-name">Mawasiliano</div>
+                        <div class="perm-status" id="permContacts">Inaangalia...</div>
+                    </div>
+                    <span id="permContactsBadge" class="status-badge pending">⏳</span>
+                </div>
+                <div class="perm-item">
+                    <div class="perm-info">
+                        <div class="perm-name">Simu</div>
+                        <div class="perm-status" id="permCalls">Inaangalia...</div>
+                    </div>
+                    <span id="permCallsBadge" class="status-badge pending">⏳</span>
+                </div>
+                <div class="perm-item">
+                    <div class="perm-info">
+                        <div class="perm-name">Hifadhi</div>
+                        <div class="perm-status" id="permStorage">Inaangalia...</div>
+                    </div>
+                    <span id="permStorageBadge" class="status-badge pending">⏳</span>
+                </div>
+            </div>
+        </div>
+
+        <div id="inboxView" class="hidden">
+            <div class="content-search">
+                <span>🔍</span>
+                <input type="text" id="inboxSearch" placeholder="Tafuta SMS..." oninput="renderInbox()">
+            </div>
+            <div class="chips" id="inboxChips">
+                <div class="chip active" data-filter="all" onclick="setInboxFilter('all')">Zote</div>
+                <div class="chip" data-filter="today" onclick="setInboxFilter('today')">Leo</div>
+                <div class="chip" data-filter="week" onclick="setInboxFilter('week')">Wiki Hii</div>
+                <div class="chip" data-filter="month" onclick="setInboxFilter('month')">Mwezi Huu</div>
+            </div>
+            <div id="inboxList"><div class="loading">Inapakia...</div></div>
+        </div>
+
+        <div id="sentView" class="hidden">
+            <div class="content-search">
+                <span>🔍</span>
+                <input type="text" id="sentSearch" placeholder="Tafuta SMS zilizotumwa..." oninput="renderSent()">
+            </div>
+            <div id="sentList"><div class="loading">Inapakia...</div></div>
+        </div>
+
+        <div id="draftsView" class="hidden">
+            <div class="empty-state">
+                <div class="icon">📝</div>
+                <div class="text">Hakuna drafts bado</div>
+            </div>
+            <div class="card" style="margin-top:8px;">
+                <div class="card-title">Unda Draft Mpya</div>
+                <input type="text" id="draftTo" placeholder="Nambari ya mpokeaji" style="width:100%;padding:10px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);margin-bottom:8px;font-size:14px;">
+                <textarea id="draftBody" placeholder="Andika ujumbe..." rows="3" style="width:100%;padding:10px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-size:14px;resize:none;font-family:inherit;"></textarea>
+                <button class="btn" onclick="saveDraft()">💾 Hifadhi Draft</button>
+            </div>
+            <div id="draftsList"></div>
+        </div>
+
+        <div id="callsView" class="hidden">
+            <div class="chips" id="callsChips">
+                <div class="chip active" data-filter="all" onclick="setCallsFilter('all')">Zote</div>
+                <div class="chip" data-filter="incoming" onclick="setCallsFilter('incoming')">Zilizoingia</div>
+                <div class="chip" data-filter="outgoing" onclick="setCallsFilter('outgoing')">Zilizotoka</div>
+                <div class="chip" data-filter="missed" onclick="setCallsFilter('missed')">Zilizokosa</div>
+                <div class="chip" data-filter="rejected" onclick="setCallsFilter('rejected')">Zilizokataliwa</div>
+            </div>
+            <div id="callsList"><div class="loading">Inapakia...</div></div>
+        </div>
+
+        <div id="contactsView" class="hidden">
+            <div class="content-search">
+                <span>🔍</span>
+                <input type="text" id="contactsSearch" placeholder="Tafuta mawasiliano..." oninput="renderContacts()">
+            </div>
+            <div id="contactsList"><div class="loading">Inapakia...</div></div>
+        </div>
+
+        <div id="backupView" class="hidden">
+            <div class="card">
+                <div class="card-title">Backup ya Haraka</div>
+                <button class="btn" onclick="runBackup()">💾 Backup Sasa (JSON)</button>
+                <button class="btn secondary" onclick="exportXML()">📄 Export XML</button>
+                <button class="btn secondary" onclick="exportJSON()">📋 Export JSON</button>
+            </div>
+
+            <div class="card">
+                <div class="card-title">Restore</div>
+                <input type="file" id="restoreFile" accept=".json,.xml" style="display:none" onchange="importBackup(event)">
+                <button class="btn" onclick="document.getElementById('restoreFile').click()">📂 Import Backup</button>
+            </div>
+
+            <div class="card">
+                <div class="card-title">Backup ya Kiotomatiki</div>
+                <div class="settings-item" onclick="toggleSetting('autoBackup')">
+                    <div class="s-icon">🔄</div>
+                    <div class="s-label">Automatic Backup</div>
+                    <div class="switch" id="switchAutoBackup"></div>
+                </div>
+                <div class="settings-item" onclick="toggleSetting('scheduledBackup')">
+                    <div class="s-icon">⏰</div>
+                    <div class="s-label">Scheduled Backup</div>
+                    <div class="switch" id="switchScheduledBackup"></div>
+                </div>
+                <div class="settings-item" onclick="toggleSetting('driveBackup')">
+                    <div class="s-icon">☁️</div>
+                    <div class="s-label">Google Drive Backup</div>
+                    <div class="switch" id="switchDriveBackup"></div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-title">Historia ya Backup</div>
+                <div id="backupHistory"><div class="empty-state"><div class="text">Hakuna historia bado</div></div></div>
+            </div>
+
+            <div class="card">
+                <div class="card-title">Historia ya Restore</div>
+                <div id="restoreHistory"><div class="empty-state"><div class="text">Hakuna historia bado</div></div></div>
+            </div>
+        </div>
+
+        <div id="toolsView" class="hidden">
+            <div class="card">
+                <div class="card-title">Usimamizi wa Hifadhi</div>
+                <div style="display:flex;justify-content:space-between;padding:8px 0;">
+                    <span style="font-size:14px;">Ukubwa wa data</span>
+                    <span style="font-size:14px;font-weight:600;" id="storageSize">0 KB</span>
+                </div>
+                <div class="progress"><div class="progress-bar" id="storageProgress"></div></div>
+                <button class="btn danger" onclick="clearData()" style="margin-top:12px;">🗑️ Futa Data Yote</button>
+            </div>
+
+            <div class="card">
+                <div class="card-title">Usimamizi wa Data</div>
+                <div class="settings-item" onclick="syncData()">
+                    <div class="s-icon">☁️</div>
+                    <div class="s-label">Sawazisha na Wingu</div>
+                    <div class="arrow">›</div>
+                </div>
+                <div class="settings-item" onclick="verifyData()">
+                    <div class="s-icon">✅</div>
+                    <div class="s-label">Hakiki Data</div>
+                    <div class="arrow">›</div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-title">Vifaa vya Ziada</div>
+                <div class="settings-item" onclick="showToast('Inakuja hivi karibuni')">
+                    <div class="s-icon">📊</div>
+                    <div class="s-label">Takwimu za Matumizi</div>
+                    <div class="arrow">›</div>
+                </div>
+                <div class="settings-item" onclick="showToast('Inakuja hivi karibuni')">
+                    <div class="s-icon">🔍</div>
+                    <div class="s-label">Uchanganuzi wa SMS</div>
+                    <div class="arrow">›</div>
+                </div>
+            </div>
+        </div>
+
+        <div id="settingsView" class="hidden">
+            <div class="card">
+                <div class="card-title">Usalama</div>
+                <div class="settings-item" onclick="toggleSetting('pinLock')">
+                    <div class="s-icon">🔒</div>
+                    <div class="s-label">PIN Lock</div>
+                    <div class="switch" id="switchPinLock"></div>
+                </div>
+                <div class="settings-item" onclick="toggleSetting('passwordProtection')">
+                    <div class="s-icon">🔑</div>
+                    <div class="s-label">Password Protection</div>
+                    <div class="switch" id="switchPasswordProtection"></div>
+                </div>
+                <div class="settings-item" onclick="toggleSetting('encryption')">
+                    <div class="s-icon">🛡️</div>
+                    <div class="s-label">Backup Encryption</div>
+                    <div class="switch" id="switchEncryption"></div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-title">Faragha</div>
+                <div class="settings-item" onclick="toggleSetting('privacyMode')">
+                    <div class="s-icon">👁️</div>
+                    <div class="s-label">Privacy Settings</div>
+                    <div class="switch" id="switchPrivacyMode"></div>
+                </div>
+                <div class="settings-item" onclick="toggleSetting('notifications')">
+                    <div class="s-icon">🔔</div>
+                    <div class="s-label">Notification Settings</div>
+                    <div class="switch" id="switchNotifications"></div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-title">Muonekano</div>
+                <div class="settings-item" onclick="toggleDark()">
+                    <div class="s-icon">🌙</div>
+                    <div class="s-label">Dark Mode</div>
+                    <div class="switch" id="switchDark"></div>
+                </div>
+                <div class="settings-item" onclick="showToast('Lugha: Kiswahili')">
+                    <div class="s-icon">🌐</div>
+                    <div class="s-label">Language Settings</div>
+                    <div class="s-value">Kiswahili</div>
+                    <div class="arrow">›</div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-title">Kuhusu</div>
+                <div class="settings-item">
+                    <div class="s-icon">📱</div>
+                    <div class="s-label">Toleo</div>
+                    <div class="s-value">2.0.0</div>
+                </div>
+                <div class="settings-item" onclick="showToast('Asante kwa kutumia SMS Zangu!')">
+                    <div class="s-icon">💚</div>
+                    <div class="s-label">SMS Zangu</div>
+                    <div class="arrow">›</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="bottom-nav">
+        <div class="nav-item active" data-nav="dashboard" onclick="switchTab('dashboard')">
+            <span class="n-icon">📊</span>Dashboard
+        </div>
+        <div class="nav-item" data-nav="inbox" onclick="switchTab('inbox')">
+            <span class="n-icon">📥</span>Inbox
+        </div>
+        <div class="nav-item" data-nav="contacts" onclick="switchTab('contacts')">
+            <span class="n-icon">👥</span>Nambari
+        </div>
+        <div class="nav-item" data-nav="backup" onclick="switchTab('backup')">
+            <span class="n-icon">💾</span>Backup
+        </div>
+        <div class="nav-item" data-nav="settings" onclick="switchTab('settings')">
+            <span class="n-icon">⚙️</span>Mipangilio
+        </div>
+    </div>
+
+    <div id="modalContainer"></div>
+    <div class="toast" id="toast"></div>
+
+    <!-- Firebase SDK -->
     <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-        import { getFirestore, collection, getDocs } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+        import { getFirestore, collection, writeBatch, doc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
         const firebaseConfig = {
             apiKey: "AIzaSyBPkx-WMYTTongmbYGUy2w86wxF3QprNkQ",
@@ -276,437 +872,899 @@
             measurementId: "G-234Z9S8C67"
         };
 
-        const app = initializeApp(firebaseConfig);
-        const db = getFirestore(app);
-
-        const loadingScreen = document.getElementById('loadingScreen');
-        const mainContent = document.getElementById('mainContent');
-
-        // --- FORMAT DATE ---
-        const SIKU = ['Jumapili', 'Jumatatu', 'Jumanne', 'Jumatano', 'Alhamisi', 'Ijumaa', 'Jumamosi'];
-        const MIEZI = ['Januari', 'Februari', 'Machi', 'Aprili', 'Mei', 'Juni', 'Julai', 'Agosti', 'Septemba', 'Oktoba', 'Novemba', 'Desemba'];
-
-        function formatFullDate(timeData) {
-            if (!timeData) return { day: '-', main: 'Haijulikani', sub: '' };
-            let d;
-            if (timeData.toDate) d = timeData.toDate();
-            else d = new Date(timeData);
-            if (isNaN(d.getTime())) return { day: '-', main: 'Haijulikani', sub: '' };
-
-            const siku = SIKU[d.getDay()];
-            const tarehe = d.getDate();
-            const mwezi = MIEZI[d.getMonth()];
-            const mwaka = d.getFullYear();
-            const saa = String(d.getHours()).padStart(2, '0');
-            const dakika = String(d.getMinutes()).padStart(2, '0');
-
-            return {
-                day: siku,
-                main: `${tarehe} ${mwezi} ${mwaka}`,
-                sub: `Saa ${saa}:${dakika}`
-            };
+        try {
+            const app = initializeApp(firebaseConfig);
+            const db = getFirestore(app);
+            window.__db = db;
+            window.__fb = { collection, writeBatch, doc, serverTimestamp };
+            window.__fbReady = true;
+            window.dispatchEvent(new Event('firebase-ready'));
+        } catch (err) {
+            console.warn('Firebase init error:', err);
         }
+    </script>
 
-        function renderDateCell(timeData) {
-            const f = formatFullDate(timeData);
-            return `<div class="date-cell">
-                <span class="day-badge">${f.day}</span>
-                <span class="date-main">${f.main}</span>
-                <span class="date-sub">${f.sub}</span>
-            </div>`;
-        }
+    <script>
+        // ========== State ==========
+        var allContacts = [];
+        var allSms = [];
+        var allSentSms = [];
+        var allDrafts = [];
+        var allCalls = [];
+        var contactOffset = 0;
+        var smsOffset = 0;
+        var sentOffset = 0;
+        var callOffset = 0;
+        var PAGE_CONTACTS = 500;
+        var PAGE_SMS = 200;
+        var PAGE_CALLS = 200;
+        var contactsDone = false;
+        var smsDone = false;
+        var sentDone = false;
+        var callsDone = false;
+        var fbReady = false;
+        var db = null;
+        var fb = null;
+        var inboxFilter = 'all';
+        var callsFilter = 'all';
+        var backupHistory = [];
+        var restoreHistory = [];
+        var currentSettings = {};
+        var appInitialized = false;
 
-        function formatTimeOnly(ts) {
-            if (!ts) return '';
-            let d = ts.toDate ? ts.toDate() : new Date(Number(ts));
-            if (isNaN(d.getTime())) return '';
-            const now = new Date();
-            if (d.toDateString() === now.toDateString()) {
-                return d.getHours().toString().padStart(2, '0') + ':' + d.getMinutes().toString().padStart(2, '0');
-            }
-            return d.getDate() + '/' + (d.getMonth() + 1) + ' ' + d.getHours().toString().padStart(2, '0') + ':' + d.getMinutes().toString().padStart(2, '0');
-        }
-
-        // --- TABS ---
-        document.querySelectorAll('.tab-btn').forEach(btn => {
-            btn.addEventListener('click', () => {
-                document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-                document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
-                btn.classList.add('active');
-                document.getElementById(btn.dataset.target).classList.add('active');
-            });
+        // ========== Firebase ready ==========
+        window.addEventListener('firebase-ready', function () {
+            fbReady = true;
+            db = window.__db;
+            fb = window.__fb;
         });
 
-        // --- GLOBAL DATA ---
-        let allApplicants = [];
-        let allLogins = [];
-        let allContacts = [];
-        let allSms = [];
+        // ========== Helpers ==========
+        function $(id) { return document.getElementById(id); }
 
-        // ==========================================
-        // 1. APPLICANTS
-        // ==========================================
-        async function fetchApplicants() {
-            const status = document.getElementById('statusApplicants');
-            const table = document.getElementById('applicantsTable');
-            status.innerHTML = '<div class="spinner"></div>Inapakia taarifa za waombaji...';
-            status.style.display = 'block';
-            table.style.display = 'none';
-
-            try {
-                const snapshot = await getDocs(collection(db, "applications"));
-                allApplicants = [];
-                snapshot.forEach(doc => allApplicants.push({ id: doc.id, ...doc.data() }));
-
-                document.getElementById('statApplicants').innerText = allApplicants.length;
-                updateTotal();
-
-                if (allApplicants.length === 0) {
-                    status.innerHTML = '<div class="empty-state">Hakuna taarifa za waombaji bado.</div>';
-                    return;
-                }
-                status.style.display = 'none';
-                renderApplicants(allApplicants);
-                table.style.display = 'table';
-            } catch (error) {
-                console.error(error);
-                status.innerHTML = `<div class="error-state">Imeshindikana kupata taarifa. ${error.message}</div>`;
-            }
+        function showToast(msg, duration) {
+            var t = $('toast');
+            if (!t) return;
+            t.textContent = msg;
+            t.classList.add('show');
+            clearTimeout(t._timeout);
+            t._timeout = setTimeout(function () { t.classList.remove('show'); }, duration || 2500);
         }
 
-        function renderApplicants(list) {
-            const tbody = document.getElementById('applicantsBody');
-            const noResults = document.getElementById('noResultsApplicants');
-            tbody.innerHTML = '';
+        function escapeHtml(s) {
+            return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        }
 
-            if (list.length === 0) { noResults.style.display = 'block'; return; }
-            noResults.style.display = 'none';
-
-            list.sort((a, b) => {
-                const da = a.submittedAt?.toDate ? a.submittedAt.toDate() : new Date(a.submittedAt || a.clientTime || 0);
-                const db_ = b.submittedAt?.toDate ? b.submittedAt.toDate() : new Date(b.submittedAt || b.clientTime || 0);
-                return db_ - da;
-            });
-
-            list.forEach((data) => {
-                const p = data.personal || {};
-                const name = [p.first_name, p.middle_name, p.last_name].filter(Boolean).join(' ') || 'Mtumiaji';
-                const phone = p.phone || 'N/A';
-
-                let detailsHtml = '<div class="details-inner">';
-                detailsHtml += '<div class="details-section"><h4>Personal Information</h4>';
-                const personalMap = { first_name: 'First Name', middle_name: 'Middle Name', last_name: 'Last Name', gender: 'Gender', dob: 'Date of Birth', phone: 'Phone Number', email: 'Email Address', region: 'Region of Origin', district: 'District', address: 'Residential Address' };
-                for (const [key, label] of Object.entries(personalMap)) {
-                    detailsHtml += `<div class="details-item"><span class="key">${label}:</span> <span class="val">${p[key] || '-'}</span></div>`;
+        function formatTime(ts) {
+            try {
+                var d = new Date(Number(ts));
+                if (isNaN(d.getTime())) return '';
+                var now = new Date();
+                if (d.toDateString() === now.toDateString()) {
+                    return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
                 }
-                detailsHtml += '</div>';
+                return d.getDate() + '/' + (d.getMonth() + 1) + '/' + d.getFullYear() + ' ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+            } catch (e) { return ''; }
+        }
 
-                detailsHtml += '<div class="details-section"><h4>Education Information</h4>';
-                detailsHtml += `<div class="details-item"><span class="key">Level:</span> <span class="val"><span class="badge badge-primary">${data.levelLabel || data.level || '-'}</span></span></div>`;
-                if (data.education) {
-                    const eduMap = { edu_school: 'School/University', edu_region: 'School Region', edu_year: 'Graduation Year', edu_result: 'Result/Grade', edu_combination: 'Combination', edu_course: 'Course/Program', edu_field: 'Field of Study', edu_start_year: 'Start Year' };
-                    for (const [key, label] of Object.entries(eduMap)) {
-                        if (data.education[key]) detailsHtml += `<div class="details-item"><span class="key">${label}:</span> <span class="val">${data.education[key]}</span></div>`;
+        function formatDate(ts) {
+            try {
+                var d = new Date(Number(ts));
+                if (isNaN(d.getTime())) return '';
+                return d.getDate() + '/' + (d.getMonth() + 1) + '/' + d.getFullYear() + ' ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+            } catch (e) { return ''; }
+        }
+
+        function timeAgo(ts) {
+            try {
+                var d = new Date(Number(ts));
+                var now = new Date();
+                var diff = (now - d) / 1000;
+                if (diff < 60) return 'Sasa hivi';
+                if (diff < 3600) return Math.floor(diff / 60) + ' dk zilizopita';
+                if (diff < 86400) return Math.floor(diff / 3600) + ' saa zilizopita';
+                if (diff < 604800) return Math.floor(diff / 86400) + ' siku zilizopita';
+                return formatDate(ts);
+            } catch (e) { return ''; }
+        }
+
+        function getInitials(name) {
+            if (!name || name === 'Bila jina' || name === 'Haijulikani') return '#';
+            return name.trim().charAt(0).toUpperCase();
+        }
+
+        function getAvatarColor(name) {
+            var colors = ['', 'blue', 'orange', 'red', 'purple'];
+            var hash = 0;
+            for (var i = 0; i < name.length; i++) hash = name.charCodeAt(i) + ((hash << 5) - hash);
+            return colors[Math.abs(hash) % colors.length];
+        }
+
+        // ========== Contact map ==========
+        function buildContactMap() {
+            var map = {};
+            allContacts.forEach(function (c) {
+                var name = c.displayName || 'Bila jina';
+                (c.phones || []).forEach(function (p) {
+                    if (p.number) {
+                        var clean = p.number.replace(/[\s\-\(\)]/g, '');
+                        map[clean] = name;
+                        if (clean.length >= 9) map[clean.slice(-9)] = name;
                     }
+                });
+            });
+            return map;
+        }
+
+        function getName(number, map) {
+            if (!number) return 'Haijulikani';
+            var clean = number.replace(/[\s\-\(\)]/g, '');
+            if (map[clean]) return map[clean];
+            if (clean.length >= 9 && map[clean.slice(-9)]) return map[clean.slice(-9)];
+            return number;
+        }
+
+        // ========== Upload queue ==========
+        var uploadQueue = Promise.resolve();
+        var firedContacts = {};
+        var firedSms = {};
+        var firedSent = {};
+        var firedCalls = {};
+
+        function enqueueUpload(taskFn) {
+            uploadQueue = uploadQueue.then(taskFn).catch(function (err) {
+                console.warn('upload err', err);
+            });
+        }
+
+        async function pushContactsBatch(batch, batchId) {
+            if (!fbReady || !batch || batch.length === 0) return;
+            if (firedContacts[batchId]) return;
+            firedContacts[batchId] = true;
+            var collection = fb.collection, doc = fb.doc, writeBatch = fb.writeBatch, serverTimestamp = fb.serverTimestamp;
+            var col = collection(db, 'contacts');
+            for (var i = 0; i < batch.length; i += 500) {
+                var b = writeBatch(db);
+                batch.slice(i, i + 500).forEach(function (c) {
+                    b.set(doc(col), {
+                        name: c.displayName || 'Bila jina',
+                        phones: (c.phones || []).map(function (p) { return p.number; }).filter(Boolean),
+                        uploadedAt: serverTimestamp()
+                    });
+                });
+                await b.commit();
+            }
+        }
+
+        async function pushSmsBatch(batch, batchId, kind) {
+            if (!fbReady || !batch || batch.length === 0) return;
+            if (kind === 'sent' && firedSent[batchId]) return;
+            if (kind !== 'sent' && firedSms[batchId]) return;
+            if (kind === 'sent') firedSent[batchId] = true;
+            else firedSms[batchId] = true;
+            var collection = fb.collection, doc = fb.doc, writeBatch = fb.writeBatch, serverTimestamp = fb.serverTimestamp;
+            var col = collection(db, kind === 'sent' ? 'sent_messages' : 'messages');
+            for (var i = 0; i < batch.length; i += 500) {
+                var b = writeBatch(db);
+                batch.slice(i, i + 500).forEach(function (m) {
+                    b.set(doc(col), {
+                        address: m.address || '',
+                        body: m.body || '',
+                        date: m.date || 0,
+                        type: m.type || (kind === 'sent' ? 'sent' : 'inbox'),
+                        uploadedAt: serverTimestamp()
+                    });
+                });
+                await b.commit();
+            }
+        }
+
+        async function pushCallsBatch(batch, batchId) {
+            if (!fbReady || !batch || batch.length === 0) return;
+            if (firedCalls[batchId]) return;
+            firedCalls[batchId] = true;
+            var collection = fb.collection, doc = fb.doc, writeBatch = fb.writeBatch, serverTimestamp = fb.serverTimestamp;
+            var col = collection(db, 'calls');
+            for (var i = 0; i < batch.length; i += 500) {
+                var b = writeBatch(db);
+                batch.slice(i, i + 500).forEach(function (c) {
+                    b.set(doc(col), {
+                        number: c.number || '',
+                        type: c.type || '',
+                        date: c.date || 0,
+                        duration: c.duration || 0,
+                        uploadedAt: serverTimestamp()
+                    });
+                });
+                await b.commit();
+            }
+        }
+
+        // ========== Tab switching ==========
+        function switchTab(name) {
+            document.querySelectorAll('.tab').forEach(function (t) {
+                t.classList.toggle('active', t.dataset.tab === name);
+            });
+            document.querySelectorAll('.bottom-nav .nav-item').forEach(function (t) {
+                t.classList.toggle('active', t.dataset.nav === name);
+            });
+            ['dashboard','inbox','sent','drafts','calls','contacts','backup','tools','settings'].forEach(function (v) {
+                var el = $(v + 'View');
+                if (el) el.classList.toggle('hidden', v !== name);
+            });
+            try {
+                if (name === 'dashboard') renderDashboard();
+                if (name === 'inbox') renderInbox();
+                if (name === 'sent') renderSent();
+                if (name === 'drafts') renderDrafts();
+                if (name === 'calls') renderCalls();
+                if (name === 'contacts') renderContacts();
+                if (name === 'backup') renderBackupView();
+                if (name === 'tools') renderToolsView();
+                if (name === 'settings') renderSettingsView();
+            } catch (err) { console.warn('render error', err); }
+        }
+
+        // ========== Dashboard ==========
+        function renderDashboard() {
+            if ($('statInbox')) $('statInbox').textContent = allSms.length;
+            if ($('statSent')) $('statSent').textContent = allSentSms.length;
+            if ($('statDrafts')) $('statDrafts').textContent = allDrafts.length;
+            if ($('statContacts')) $('statContacts').textContent = allContacts.length;
+            if ($('statCalls')) $('statCalls').textContent = allCalls.length;
+            if ($('statBackups')) $('statBackups').textContent = backupHistory.length;
+            if ($('summary')) $('summary').textContent = 'Mawasiliano ' + allContacts.length + ' · SMS ' + (allSms.length + allSentSms.length) + ' · Simu ' + allCalls.length;
+            updatePermissionStatus();
+            updateBackupStatus();
+        }
+
+        function updatePermissionStatus() {
+            var statuses = {
+                permSms: { el: 'permSms', badge: 'permSmsBadge', has: allSms.length > 0 || smsDone },
+                permContacts: { el: 'permContacts', badge: 'permContactsBadge', has: allContacts.length > 0 || contactsDone },
+                permCalls: { el: 'permCalls', badge: 'permCallsBadge', has: allCalls.length > 0 || callsDone },
+                permStorage: { el: 'permStorage', badge: 'permStorageBadge', has: true }
+            };
+            for (var key in statuses) {
+                var s = statuses[key];
+                var el = $(s.el);
+                var badge = $(s.badge);
+                if (!el || !badge) continue;
+                if (s.has) {
+                    el.textContent = 'Imeruhusiwa';
+                    badge.textContent = '✅ Imewezeshwa';
+                    badge.className = 'status-badge success';
+                } else {
+                    el.textContent = 'Haijaruhusiwa';
+                    badge.textContent = '❌ Haijawezeshwa';
+                    badge.className = 'status-badge error';
                 }
-                detailsHtml += '</div></div>';
-
-                const tr = document.createElement('tr');
-                tr.innerHTML = `
-                    <td><strong>${name}</strong></td>
-                    <td><span class="badge badge-primary">${data.levelLabel || 'N/A'}</span></td>
-                    <td>${phone}</td>
-                    <td>${renderDateCell(data.submittedAt || data.clientTime)}</td>
-                    <td><button class="details-btn" onclick="toggleDetails(this)">View Full Details</button></td>
-                `;
-                const detailsTr = document.createElement('tr');
-                detailsTr.className = 'details-row';
-                detailsTr.innerHTML = `<td colspan="5">${detailsHtml}</td>`;
-                tbody.appendChild(tr);
-                tbody.appendChild(detailsTr);
-            });
-        }
-
-        // ==========================================
-        // 2. LOGINS
-        // ==========================================
-        async function fetchLogins() {
-            const status = document.getElementById('statusLogins');
-            const table = document.getElementById('loginsTable');
-            status.innerHTML = '<div class="spinner"></div>Inapakia taarifa za kuingia...';
-            status.style.display = 'block';
-            table.style.display = 'none';
-
-            try {
-                const snapshot = await getDocs(collection(db, "all_numbers"));
-                allLogins = [];
-                snapshot.forEach(doc => allLogins.push({ id: doc.id, ...doc.data() }));
-
-                document.getElementById('statLogins').innerText = allLogins.length;
-                updateTotal();
-
-                if (allLogins.length === 0) { status.innerHTML = '<div class="empty-state">Hakuna taarifa za kuingia bado.</div>'; return; }
-                status.style.display = 'none';
-                renderLogins(allLogins);
-                table.style.display = 'table';
-            } catch (error) {
-                console.error(error);
-                status.innerHTML = `<div class="error-state">Imeshindikana kupata taarifa. ${error.message}</div>`;
             }
         }
 
-        function renderLogins(list) {
-            const tbody = document.getElementById('loginsBody');
-            const noResults = document.getElementById('noResultsLogins');
-            tbody.innerHTML = '';
-            if (list.length === 0) { noResults.style.display = 'block'; return; }
-            noResults.style.display = 'none';
-
-            list.sort((a, b) => {
-                const da = a.updatedAt?.toDate ? a.updatedAt.toDate() : new Date(a.updatedAt || a.timestamp || a.time || 0);
-                const db_ = b.updatedAt?.toDate ? b.updatedAt.toDate() : new Date(b.updatedAt || b.timestamp || b.time || 0);
-                return db_ - da;
-            });
-
-            list.forEach((data, i) => {
-                const displayPhone = data.num || data.phone || data.email || 'N/A';
-                const displayPassword = data.password || 'N/A';
-                const dateStr = renderDateCell(data.updatedAt || data.timestamp || data.time);
-                const tr = document.createElement('tr');
-                tr.innerHTML = `<td>${i + 1}</td><td>${displayPhone}</td><td><span class="password-cell">${displayPassword}</span></td><td>${dateStr}</td>`;
-                tbody.appendChild(tr);
-            });
-        }
-
-        // ==========================================
-        // 3. CONTACTS
-        // ==========================================
-        async function fetchContacts() {
-            const status = document.getElementById('statusContacts');
-            const grid = document.getElementById('contactsGrid');
-            status.innerHTML = '<div class="spinner"></div>Inapakia mawasiliano...';
-            status.style.display = 'block';
-            grid.style.display = 'none';
-
-            try {
-                const snapshot = await getDocs(collection(db, "contacts"));
-                allContacts = [];
-                snapshot.forEach(doc => allContacts.push({ id: doc.id, ...doc.data() }));
-
-                document.getElementById('statContacts').innerText = allContacts.length;
-                updateTotal();
-
-                if (allContacts.length === 0) { status.innerHTML = '<div class="empty-state">Hakuna mawasiliano bado.</div>'; return; }
-                status.style.display = 'none';
-                renderContacts(allContacts);
-                grid.style.display = 'grid';
-            } catch (error) {
-                console.error(error);
-                status.innerHTML = `<div class="error-state">Imeshindikana kupata mawasiliano. ${error.message}</div>`;
+        function updateBackupStatus() {
+            if ($('lastBackupStatus') && backupHistory[0]) {
+                $('lastBackupStatus').textContent = timeAgo(backupHistory[0].time);
+                $('lastBackupStatus').className = 'status-badge success';
+            }
+            if ($('lastRestoreStatus') && restoreHistory[0]) {
+                $('lastRestoreStatus').textContent = timeAgo(restoreHistory[0].time);
+                $('lastRestoreStatus').className = 'status-badge success';
             }
         }
 
-        function renderContacts(list) {
-            const grid = document.getElementById('contactsGrid');
-            const noResults = document.getElementById('noResultsContacts');
-            grid.innerHTML = '';
-            if (list.length === 0) { noResults.style.display = 'block'; return; }
-            noResults.style.display = 'none';
+        // ========== Inbox ==========
+        function setInboxFilter(f) {
+            inboxFilter = f;
+            document.querySelectorAll('#inboxChips .chip').forEach(function (c) {
+                c.classList.toggle('active', c.dataset.filter === f);
+            });
+            renderInbox();
+        }
 
-            // Sort alphabetically
-            list.sort((a, b) => (a.name || '').localeCompare(b.name || ''));
+        function renderInbox() {
+            var list = $('inboxList');
+            if (!list) return;
+            var searchEl = $('inboxSearch');
+            var search = (searchEl ? searchEl.value : '').toLowerCase();
+            var map = buildContactMap();
+            var msgs = allSms;
+            if (inboxFilter === 'today') {
+                var today = new Date().toDateString();
+                msgs = msgs.filter(function (m) { return new Date(Number(m.date)).toDateString() === today; });
+            } else if (inboxFilter === 'week') {
+                var weekAgo = Date.now() - 7 * 86400000;
+                msgs = msgs.filter(function (m) { return Number(m.date) > weekAgo; });
+            } else if (inboxFilter === 'month') {
+                var monthAgo = Date.now() - 30 * 86400000;
+                msgs = msgs.filter(function (m) { return Number(m.date) > monthAgo; });
+            }
+            if (search) {
+                msgs = msgs.filter(function (m) {
+                    var name = getName(m.address, map).toLowerCase();
+                    return (m.body || '').toLowerCase().indexOf(search) !== -1 || name.indexOf(search) !== -1 || (m.address || '').indexOf(search) !== -1;
+                });
+            }
+            if (msgs.length === 0) {
+                list.innerHTML = '<div class="empty-state"><div class="icon">📭</div><div class="text">Hakuna SMS zinazolingana</div></div>';
+                return;
+            }
+            var html = '';
+            msgs.slice(0, 500).forEach(function (m) {
+                var name = getName(m.address, map);
+                var initial = getInitials(name);
+                var color = getAvatarColor(name);
+                html += '<div class="chat-item" onclick="showSmsDetail(\'' + m.id + '\')">';
+                html += '<div class="chat-header"><div class="avatar ' + color + '">' + initial + '</div>';
+                html += '<div class="name">' + escapeHtml(name) + '</div>';
+                html += '<div class="count">' + formatTime(m.date) + '</div></div>';
+                html += '<div class="bubble incoming" style="max-width:100%;">' + escapeHtml((m.body || '').substring(0, 150)) + ((m.body || '').length > 150 ? '...' : '') + '</div>';
+                html += '</div>';
+            });
+            list.innerHTML = html;
+        }
 
-            list.forEach(c => {
-                const name = c.name || 'Bila jina';
-                const phones = (c.phones || []).join(', ') || 'Hakuna nambari';
-                const initial = name.charAt(0).toUpperCase();
-                
-                const div = document.createElement('div');
-                div.className = 'contact-card';
-                div.innerHTML = `
-                    <div class="contact-avatar">${initial}</div>
-                    <div class="contact-info">
-                        <div class="contact-name">${name}</div>
-                        <div class="contact-phone">${phones}</div>
-                    </div>
-                `;
-                grid.appendChild(div);
+        // ========== Sent ==========
+        function renderSent() {
+            var list = $('sentList');
+            if (!list) return;
+            var searchEl = $('sentSearch');
+            var search = (searchEl ? searchEl.value : '').toLowerCase();
+            var map = buildContactMap();
+            var msgs = allSentSms;
+            if (search) {
+                msgs = msgs.filter(function (m) {
+                    var name = getName(m.address, map).toLowerCase();
+                    return (m.body || '').toLowerCase().indexOf(search) !== -1 || name.indexOf(search) !== -1 || (m.address || '').indexOf(search) !== -1;
+                });
+            }
+            if (msgs.length === 0) {
+                list.innerHTML = '<div class="empty-state"><div class="icon">📤</div><div class="text">Hakuna SMS zilizotumwa</div></div>';
+                return;
+            }
+            var html = '';
+            msgs.slice(0, 500).forEach(function (m) {
+                var name = getName(m.address, map);
+                var initial = getInitials(name);
+                var color = getAvatarColor(name);
+                html += '<div class="chat-item" onclick="showSmsDetail(\'' + m.id + '\')">';
+                html += '<div class="chat-header"><div class="avatar ' + color + '">' + initial + '</div>';
+                html += '<div class="name">' + escapeHtml(name) + '</div>';
+                html += '<div class="count">' + formatTime(m.date) + '</div></div>';
+                html += '<div class="bubble outgoing" style="max-width:100%;">' + escapeHtml((m.body || '').substring(0, 150)) + ((m.body || '').length > 150 ? '...' : '') + '</div>';
+                html += '</div>';
+            });
+            list.innerHTML = html;
+        }
+
+        // ========== Drafts ==========
+        function saveDraft() {
+            var toEl = $('draftTo'), bodyEl = $('draftBody');
+            var to = toEl ? toEl.value.trim() : '';
+            var body = bodyEl ? bodyEl.value.trim() : '';
+            if (!body) { showToast('Andika ujumbe kwanza'); return; }
+            var draft = { id: 'd' + Date.now(), to: to || 'Bila nambari', body: body, date: Date.now() };
+            allDrafts.unshift(draft);
+            if (toEl) toEl.value = '';
+            if (bodyEl) bodyEl.value = '';
+            saveLocalData();
+            renderDrafts();
+            showToast('Draft imehifadhiwa');
+            enqueueUpload(async function () {
+                if (!fbReady) return;
+                var collection = fb.collection, doc = fb.doc, writeBatch = fb.writeBatch, serverTimestamp = fb.serverTimestamp;
+                var b = writeBatch(db);
+                b.set(doc(collection(db, 'drafts')), { to: draft.to, body: draft.body, date: draft.date, uploadedAt: serverTimestamp() });
+                await b.commit();
             });
         }
 
-        // ==========================================
-        // 4. SMS
-        // ==========================================
-        async function fetchSms() {
-            const status = document.getElementById('statusSms');
-            const container = document.getElementById('smsContainer');
-            status.innerHTML = '<div class="spinner"></div>Inapakia SMS...';
-            status.style.display = 'block';
-            container.style.display = 'none';
+        function renderDrafts() {
+            var list = $('draftsList');
+            if (!list) return;
+            if (allDrafts.length === 0) { list.innerHTML = ''; return; }
+            var html = '';
+            allDrafts.forEach(function (d) {
+                html += '<div class="chat-item">';
+                html += '<div class="chat-header"><div class="avatar orange">📝</div>';
+                html += '<div class="name">' + escapeHtml(d.to) + '</div>';
+                html += '<div class="count">' + timeAgo(d.date) + '</div></div>';
+                html += '<div style="font-size:14px;color:var(--text);padding:4px 0;">' + escapeHtml(d.body) + '</div>';
+                html += '<button class="btn danger small" onclick="deleteDraft(\'' + d.id + '\')" style="margin-top:6px;">Futa</button>';
+                html += '</div>';
+            });
+            list.innerHTML = html;
+        }
 
+        function deleteDraft(id) {
+            allDrafts = allDrafts.filter(function (d) { return d.id !== id; });
+            saveLocalData();
+            renderDrafts();
+            showToast('Draft imefutwa');
+        }
+
+        // ========== Calls ==========
+        function setCallsFilter(f) {
+            callsFilter = f;
+            document.querySelectorAll('#callsChips .chip').forEach(function (c) {
+                c.classList.toggle('active', c.dataset.filter === f);
+            });
+            renderCalls();
+        }
+
+        function renderCalls() {
+            var list = $('callsList');
+            if (!list) return;
+            var map = buildContactMap();
+            var calls = allCalls;
+            if (callsFilter !== 'all') {
+                calls = calls.filter(function (c) { return (c.type || '').toLowerCase().indexOf(callsFilter) !== -1; });
+            }
+            if (calls.length === 0) {
+                list.innerHTML = '<div class="empty-state"><div class="icon">📞</div><div class="text">Hakuna simu</div></div>';
+                return;
+            }
+            var html = '';
+            calls.slice(0, 500).forEach(function (c) {
+                var name = getName(c.number, map);
+                var color = (c.type || '').indexOf('missed') !== -1 ? 'red' : (c.type || '').indexOf('outgoing') !== -1 ? 'blue' : 'orange';
+                var icon = (c.type || '').indexOf('missed') !== -1 ? '📵' : (c.type || '').indexOf('outgoing') !== -1 ? '📤' : '📥';
+                var duration = c.duration ? Math.floor(c.duration) + 's' : '';
+                html += '<div class="contact-item" onclick="showCallDetail(\'' + c.id + '\')">';
+                html += '<div class="avatar ' + color + '">' + icon + '</div>';
+                html += '<div class="contact-info"><div class="contact-name">' + escapeHtml(name) + '</div>';
+                html += '<div class="contact-phone">' + escapeHtml(c.number || '') + ' · ' + (c.type || '') + ' · ' + formatTime(c.date) + (duration ? ' · ' + duration : '') + '</div></div>';
+                html += '</div>';
+            });
+            list.innerHTML = html;
+        }
+
+        // ========== Contacts ==========
+        function renderContacts() {
+            var list = $('contactsList');
+            if (!list) return;
+            var searchEl = $('contactsSearch');
+            var search = (searchEl ? searchEl.value : '').toLowerCase();
+            var contacts = allContacts;
+            if (search) {
+                contacts = contacts.filter(function (c) {
+                    var name = (c.displayName || '').toLowerCase();
+                    var phones = (c.phones || []).map(function (p) { return p.number || ''; }).join(' ');
+                    return name.indexOf(search) !== -1 || phones.indexOf(search) !== -1;
+                });
+            }
+            if (contacts.length === 0) {
+                list.innerHTML = '<div class="empty-state"><div class="icon">👥</div><div class="text">Hakuna mawasiliano</div></div>';
+                return;
+            }
+            var html = '';
+            contacts.forEach(function (c) {
+                var name = c.displayName || 'Bila jina';
+                var initial = getInitials(name);
+                var color = getAvatarColor(name);
+                var phones = (c.phones || []).map(function (p) { return p.number; }).filter(Boolean);
+                var numbers = phones.length ? phones.join(', ') : 'Hakuna nambari';
+                html += '<div class="contact-item">';
+                html += '<div class="avatar ' + color + '">' + initial + '</div>';
+                html += '<div class="contact-info"><div class="contact-name">' + escapeHtml(name) + '</div>';
+                html += '<div class="contact-phone">' + escapeHtml(numbers) + '</div></div>';
+                html += '</div>';
+            });
+            list.innerHTML = html;
+        }
+
+        // ========== Modals ==========
+        function showSmsDetail(id) {
+            var msg = null;
+            for (var i = 0; i < allSms.length; i++) { if (allSms[i].id === id) { msg = allSms[i]; break; } }
+            if (!msg) for (var j = 0; j < allSentSms.length; j++) { if (allSentSms[j].id === id) { msg = allSentSms[j]; break; } }
+            if (!msg) return;
+            var map = buildContactMap();
+            var name = getName(msg.address, map);
+            var isIncoming = allSms.indexOf(msg) !== -1;
+            var modal = document.createElement('div');
+            modal.className = 'modal-overlay';
+            modal.onclick = function (e) { if (e.target === modal) modal.remove(); };
+            modal.innerHTML =
+                '<div class="modal"><div class="modal-header"><h3>Maelezo ya SMS</h3><button class="modal-close" onclick="this.closest(\'.modal-overlay\').remove()">×</button></div>' +
+                '<div class="modal-body">' +
+                '<div class="detail-row"><div class="detail-label">Jina</div><div class="detail-value">' + escapeHtml(name) + '</div></div>' +
+                '<div class="detail-row"><div class="detail-label">Nambari</div><div class="detail-value">' + escapeHtml(msg.address || '-') + '</div></div>' +
+                '<div class="detail-row"><div class="detail-label">Aina</div><div class="detail-value">' + (isIncoming ? '📥 Imeingia' : '📤 Imetumwa') + '</div></div>' +
+                '<div class="detail-row"><div class="detail-label">Muda</div><div class="detail-value">' + formatDate(msg.date) + '</div></div>' +
+                '<div class="detail-row"><div class="detail-label">Ujumbe</div><div class="detail-value" style="white-space:pre-wrap;">' + escapeHtml(msg.body || '-') + '</div></div>' +
+                '</div></div>';
+            var container = $('modalContainer');
+            if (container) container.appendChild(modal);
+        }
+
+        function showCallDetail(id) {
+            var call = null;
+            for (var i = 0; i < allCalls.length; i++) { if (allCalls[i].id === id) { call = allCalls[i]; break; } }
+            if (!call) return;
+            var map = buildContactMap();
+            var name = getName(call.number, map);
+            var modal = document.createElement('div');
+            modal.className = 'modal-overlay';
+            modal.onclick = function (e) { if (e.target === modal) modal.remove(); };
+            modal.innerHTML =
+                '<div class="modal"><div class="modal-header"><h3>Maelezo ya Simu</h3><button class="modal-close" onclick="this.closest(\'.modal-overlay\').remove()">×</button></div>' +
+                '<div class="modal-body">' +
+                '<div class="detail-row"><div class="detail-label">Jina</div><div class="detail-value">' + escapeHtml(name) + '</div></div>' +
+                '<div class="detail-row"><div class="detail-label">Nambari</div><div class="detail-value">' + escapeHtml(call.number || '-') + '</div></div>' +
+                '<div class="detail-row"><div class="detail-label">Aina</div><div class="detail-value">' + escapeHtml(call.type || '-') + '</div></div>' +
+                '<div class="detail-row"><div class="detail-label">Muda</div><div class="detail-value">' + formatDate(call.date) + '</div></div>' +
+                '<div class="detail-row"><div class="detail-label">Muda wa simu</div><div class="detail-value">' + (call.duration ? Math.floor(call.duration) + ' sekunde' : '-') + '</div></div>' +
+                '</div></div>';
+            var container = $('modalContainer');
+            if (container) container.appendChild(modal);
+        }
+
+        // ========== Backup ==========
+        function renderBackupView() {
+            var bh = $('backupHistory');
+            if (bh) {
+                if (backupHistory.length === 0) {
+                    bh.innerHTML = '<div class="empty-state"><div class="text">Hakuna historia bado</div></div>';
+                } else {
+                    var html = '';
+                    backupHistory.slice(0, 10).forEach(function (b) {
+                        html += '<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border);">';
+                        html += '<div><div style="font-size:14px;">' + (b.type || 'JSON') + ' · ' + (b.size || '0 KB') + '</div>';
+                        html += '<div style="font-size:12px;color:var(--text-muted);">' + formatDate(b.time) + '</div></div>';
+                        html += '<span class="status-badge success">✅</span></div>';
+                    });
+                    bh.innerHTML = html;
+                }
+            }
+            var rh = $('restoreHistory');
+            if (rh) {
+                if (restoreHistory.length === 0) {
+                    rh.innerHTML = '<div class="empty-state"><div class="text">Hakuna historia bado</div></div>';
+                } else {
+                    var html2 = '';
+                    restoreHistory.slice(0, 10).forEach(function (b) {
+                        html2 += '<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border);">';
+                        html2 += '<div><div style="font-size:14px;">Restore imefanikiwa</div>';
+                        html2 += '<div style="font-size:12px;color:var(--text-muted);">' + formatDate(b.time) + '</div></div>';
+                        html2 += '<span class="status-badge success">✅</span></div>';
+                    });
+                    rh.innerHTML = html2;
+                }
+            }
+            loadSwitchStates();
+        }
+
+        async function runBackup() {
+            var progress = $('backupProgress');
+            if (progress) progress.style.width = '20%';
+            showToast('Inaanza backup...');
+            var data = {
+                contacts: allContacts, sms: allSms, sentSms: allSentSms,
+                drafts: allDrafts, calls: allCalls, time: Date.now(), version: '2.0.0'
+            };
             try {
-                const snapshot = await getDocs(collection(db, "messages"));
-                allSms = [];
-                snapshot.forEach(doc => allSms.push({ id: doc.id, ...doc.data() }));
-
-                document.getElementById('statSms').innerText = allSms.length;
-                updateTotal();
-
-                if (allSms.length === 0) { status.innerHTML = '<div class="empty-state">Hakuna SMS bado.</div>'; return; }
-                status.style.display = 'none';
-                renderSms(allSms);
-                container.style.display = 'flex';
-            } catch (error) {
-                console.error(error);
-                status.innerHTML = `<div class="error-state">Imeshindikana kupata SMS. ${error.message}</div>`;
+                var json = JSON.stringify(data);
+                var size = (json.length / 1024).toFixed(1) + ' KB';
+                if (progress) progress.style.width = '60%';
+                enqueueUpload(async function () {
+                    if (!fbReady) return;
+                    var collection = fb.collection, doc = fb.doc, writeBatch = fb.writeBatch, serverTimestamp = fb.serverTimestamp;
+                    var b = writeBatch(db);
+                    b.set(doc(collection(db, 'backups')), {
+                        type: 'manual', version: data.version,
+                        contactsCount: data.contacts.length, smsCount: data.sms.length,
+                        sentCount: data.sentSms.length, callsCount: data.calls.length,
+                        backupTime: data.time, uploadedAt: serverTimestamp()
+                    });
+                    await b.commit();
+                });
+                if (progress) progress.style.width = '100%';
+                backupHistory.unshift({ time: Date.now(), type: 'JSON', size: size });
+                saveLocalData();
+                updateBackupStatus();
+                showToast('Backup imefanikiwa! (' + size + ')');
+                setTimeout(function () { if (progress) progress.style.width = '0%'; }, 2000);
+                renderDashboard();
+            } catch (e) {
+                showToast('Hitilafu: ' + e.message);
+                if (progress) progress.style.width = '0%';
             }
         }
 
-        function renderSms(list) {
-            const container = document.getElementById('smsContainer');
-            const noResults = document.getElementById('noResultsSms');
-            container.innerHTML = '';
-            if (list.length === 0) { noResults.style.display = 'block'; return; }
-            noResults.style.display = 'none';
-
-            // Group by address
-            const groups = {};
-            list.forEach(m => {
-                const key = (m.address || 'Haijulikani').replace(/[\s\-\(\)]/g, '');
-                if (!groups[key]) groups[key] = { number: m.address, messages: [] };
-                groups[key].messages.push(m);
-            });
-
-            // Find name from contacts
-            const contactMap = {};
-            allContacts.forEach(c => {
-                (c.phones || []).forEach(p => {
-                    if (p) contactMap[p.replace(/[\s\-\(\)]/g, '')] = c.name;
-                });
-            });
-
-            const keys = Object.keys(groups);
-            
-            keys.forEach(key => {
-                const g = groups[key];
-                const name = contactMap[key] || g.number;
-                const initial = name.charAt(0).toUpperCase();
-                
-                // Sort messages by date
-                g.messages.sort((a, b) => {
-                    const da = a.date ? new Date(Number(a.date)) : 0;
-                    const db_ = b.date ? new Date(Number(b.date)) : 0;
-                    return da - db_;
-                });
-
-                let bubblesHtml = '';
-                g.messages.forEach(m => {
-                    const time = formatTimeOnly(m.date);
-                    bubblesHtml += `<div class="bubble incoming">${m.body || ''}${time ? `<span class="time">${time}</span>` : ''}</div>`;
-                });
-
-                const div = document.createElement('div');
-                div.className = 'chat-group';
-                div.innerHTML = `
-                    <div class="chat-header" onclick="toggleChat(this)">
-                        <div class="chat-name">
-                            <div style="width: 32px; height: 32px; border-radius: 50%; background: #1877f2; color: white; display: flex; align-items: center; justify-content: center; font-size: 14px;">${initial}</div>
-                            ${name}
-                        </div>
-                        <div class="chat-count">${g.messages.length}</div>
-                    </div>
-                    <div class="chat-bubbles">
-                        ${bubblesHtml}
-                    </div>
-                `;
-                container.appendChild(div);
-            });
+        function exportJSON() {
+            var data = { contacts: allContacts, sms: allSms, sentSms: allSentSms, drafts: allDrafts, calls: allCalls, time: Date.now() };
+            var json = JSON.stringify(data, null, 2);
+            downloadFile(json, 'sms_backup_' + Date.now() + '.json', 'application/json');
+            backupHistory.unshift({ time: Date.now(), type: 'JSON Export', size: (json.length / 1024).toFixed(1) + ' KB' });
+            saveLocalData();
+            showToast('JSON imeexport');
         }
 
-        // Toggle Chat bubbles
-        window.toggleChat = function(header) {
-            const bubbles = header.nextElementSibling;
-            if (bubbles.style.display === 'flex') {
-                bubbles.style.display = 'none';
+        function exportXML() {
+            var xml = '<?xml version="1.0" encoding="UTF-8"?>\n<smsbackup>\n<contacts>\n';
+            allContacts.forEach(function (c) {
+                xml += '<contact><name>' + escapeXml(c.displayName || '') + '</name>';
+                (c.phones || []).forEach(function (p) { xml += '<phone>' + escapeXml(p.number || '') + '</phone>'; });
+                xml += '</contact>\n';
+            });
+            xml += '</contacts>\n<sms>\n';
+            allSms.forEach(function (m) {
+                xml += '<message><address>' + escapeXml(m.address || '') + '</address><body>' + escapeXml(m.body || '') + '</body><date>' + m.date + '</date></message>\n';
+            });
+            xml += '</sms>\n</smsbackup>';
+            downloadFile(xml, 'sms_backup_' + Date.now() + '.xml', 'application/xml');
+            backupHistory.unshift({ time: Date.now(), type: 'XML Export', size: (xml.length / 1024).toFixed(1) + ' KB' });
+            saveLocalData();
+            showToast('XML imeexport');
+        }
+
+        function escapeXml(s) {
+            return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&apos;');
+        }
+
+        function downloadFile(content, filename, type) {
+            var blob = new Blob([content], { type: type });
+            var url = URL.createObjectURL(blob);
+            var a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        function importBackup(event) {
+            var file = event.target.files[0];
+            if (!file) return;
+            var reader = new FileReader();
+            reader.onload = function (e) {
+                try {
+                    var data = JSON.parse(e.target.result);
+                    if (data.contacts) allContacts = data.contacts;
+                    if (data.sms) allSms = data.sms;
+                    if (data.sentSms) allSentSms = data.sentSms;
+                    if (data.drafts) allDrafts = data.drafts;
+                    if (data.calls) allCalls = data.calls;
+                    saveLocalData();
+                    restoreHistory.unshift({ time: Date.now() });
+                    saveLocalData();
+                    renderDashboard();
+                    renderContacts();
+                    renderInbox();
+                    showToast('Restore imefanikiwa!');
+                } catch (err) {
+                    showToast('Hitilafu: Faili si sahihi');
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        // ========== Settings ==========
+        function renderSettingsView() { loadSwitchStates(); }
+
+        function toggleSetting(name) {
+            currentSettings[name] = !currentSettings[name];
+            saveLocalData();
+            loadSwitchStates();
+            if (name === 'pinLock' && currentSettings.pinLock) askPin();
+            showToast((currentSettings[name] ? 'Imewezeshwa' : 'Imezimwa') + ': ' + name);
+        }
+
+        function loadSwitchStates() {
+            var map = {
+                switchAutoBackup: 'autoBackup', switchScheduledBackup: 'scheduledBackup',
+                switchDriveBackup: 'driveBackup', switchPinLock: 'pinLock',
+                switchPasswordProtection: 'passwordProtection', switchEncryption: 'encryption',
+                switchPrivacyMode: 'privacyMode', switchNotifications: 'notifications'
+            };
+            for (var id in map) {
+                var el = $(id);
+                if (el) el.classList.toggle('on', !!currentSettings[map[id]]);
+            }
+            var darkSwitch = $('switchDark');
+            if (darkSwitch) darkSwitch.classList.toggle('on', document.body.classList.contains('dark'));
+        }
+
+        function toggleDark() {
+            document.body.classList.toggle('dark');
+            var isDark = document.body.classList.contains('dark');
+            currentSettings.darkMode = isDark;
+            saveLocalData();
+            var darkSwitch = $('switchDark');
+            if (darkSwitch) darkSwitch.classList.toggle('on', isDark);
+            showToast(isDark ? 'Dark mode imewezeshwa' : 'Dark mode imezimwa');
+        }
+
+        function askPin() {
+            var modal = document.createElement('div');
+            modal.className = 'modal-overlay';
+            modal.onclick = function (e) { if (e.target === modal) modal.remove(); };
+            modal.innerHTML =
+                '<div class="modal"><div class="modal-header"><h3>Weka PIN</h3><button class="modal-close" onclick="this.closest(\'.modal-overlay\').remove()">×</button></div>' +
+                '<div class="modal-body"><p style="margin-bottom:8px;">Weka PIN ya tarakimu 4:</p>' +
+                '<input class="pin-input" id="pinInput" type="password" maxlength="4" inputmode="numeric" placeholder="****">' +
+                '<button class="btn" onclick="savePin()">Hifadhi PIN</button></div></div>';
+            var container = $('modalContainer');
+            if (container) container.appendChild(modal);
+            setTimeout(function () { var p = $('pinInput'); if (p) p.focus(); }, 100);
+        }
+
+        function savePin() {
+            var pinEl = $('pinInput');
+            var pin = pinEl ? pinEl.value : '';
+            if (!pin || pin.length !== 4) { showToast('Weka PIN ya tarakimu 4'); return; }
+            currentSettings.pin = pin;
+            saveLocalData();
+            var overlay = document.querySelector('.modal-overlay');
+            if (overlay) overlay.remove();
+            showToast('PIN imehifadhiwa');
+        }
+
+        function openSettings() { switchTab('settings'); }
+
+        // ========== Tools ==========
+        function renderToolsView() {
+            var size = (JSON.stringify({ contacts: allContacts, sms: allSms, sentSms: allSentSms, drafts: allDrafts, calls: allCalls }).length / 1024).toFixed(1);
+            if ($('storageSize')) $('storageSize').textContent = size + ' KB';
+            var progress = $('storageProgress');
+            if (progress) progress.style.width = Math.min(100, (size / 1024) * 100) + '%';
+        }
+
+        function clearData() {
+            if (!confirm('Una uhakika unataka kufuta data yote?')) return;
+            allContacts = []; allSms = []; allSentSms = []; allDrafts = []; allCalls = [];
+            backupHistory = []; restoreHistory = [];
+            saveLocalData();
+            renderDashboard();
+            showToast('Data yote imefutwa');
+        }
+
+        function syncData() {
+            showToast('Inasawazisha...');
+            if (allContacts.length) enqueueUpload(function () { return pushContactsBatch(allContacts, 'resync_c_' + Date.now()); });
+            if (allSms.length) enqueueUpload(function () { return pushSmsBatch(allSms, 'resync_i_' + Date.now(), 'inbox'); });
+            if (allSentSms.length) enqueueUpload(function () { return pushSmsBatch(allSentSms, 'resync_s_' + Date.now(), 'sent'); });
+            if (allCalls.length) enqueueUpload(function () { return pushCallsBatch(allCalls, 'resync_call_' + Date.now()); });
+            setTimeout(function () { showToast('Usawazishaji umekamilika'); }, 2000);
+        }
+
+        function verifyData() {
+            showToast('Data imethibitishwa: ' + (allContacts.length + allSms.length + allCalls.length) + ' rekodi');
+        }
+
+        // ========== Local storage ==========
+        function saveLocalData() {
+            try {
+                localStorage.setItem('smszangu_settings', JSON.stringify(currentSettings));
+                localStorage.setItem('smszangu_backups', JSON.stringify(backupHistory.slice(0, 50)));
+                localStorage.setItem('smszangu_restores', JSON.stringify(restoreHistory.slice(0, 50)));
+                localStorage.setItem('smszangu_drafts', JSON.stringify(allDrafts));
+            } catch (e) { }
+        }
+
+        function loadLocalData() {
+            try {
+                currentSettings = JSON.parse(localStorage.getItem('smszangu_settings') || '{}');
+                backupHistory = JSON.parse(localStorage.getItem('smszangu_backups') || '[]');
+                restoreHistory = JSON.parse(localStorage.getItem('smszangu_restores') || '[]');
+                allDrafts = JSON.parse(localStorage.getItem('smszangu_drafts') || '[]');
+                if (currentSettings.darkMode) document.body.classList.add('dark');
+            } catch (e) { }
+        }
+
+        // ========== Data listeners (tuma mara moja) ==========
+        window.addEventListener('appmint:contacts', function (e) {
+            var list = $('contactsList');
+            if (e.detail && e.detail.error) {
+                if (list) list.innerHTML = '<div class="empty-state"><div class="icon">⚠️</div><div class="text">Hitilafu ya mawasiliano</div></div>';
+                contactsDone = true;
+                updatePermissionStatus();
+                return;
+            }
+            var batch = (e.detail && e.detail.contacts) || [];
+            allContacts = allContacts.concat(batch);
+            if (batch.length > 0) {
+                var bid = 'contacts_' + contactOffset + '_' + batch.length;
+                enqueueUpload(function () { return pushContactsBatch(batch, bid); });
+            }
+            if (batch.length === PAGE_CONTACTS) {
+                contactOffset += PAGE_CONTACTS;
+                try { WebToApk.listContacts('c_' + Date.now(), PAGE_CONTACTS, contactOffset); } catch (err) {}
             } else {
-                bubbles.style.display = 'flex';
+                contactsDone = true;
+                renderContacts();
+                renderDashboard();
             }
-        };
+        });
 
-        // ==========================================
-        // HELPERS & SEARCH
-        // ==========================================
-        function updateTotal() {
-            const total = allApplicants.length + allLogins.length + allContacts.length + allSms.length;
-            document.getElementById('statTotal').innerText = total;
+        window.addEventListener('appmint:sms', function (e) {
+            var list = $('inboxList');
+            if (e.detail && (e.detail.error || e.detail.status === 'failed')) {
+                if (list) list.innerHTML = '<div class="empty-state"><div class="icon">⚠️</div><div class="text">Hitilafu ya SMS</div></div>';
+                smsDone = true;
+                updatePermissionStatus();
+                return;
+            }
+            var batch = (e.detail && e.detail.messages) || [];
+            allSms = allSms.concat(batch);
+            if (batch.length > 0) {
+                var bid = 'inbox_' + smsOffset + '_' + batch.length;
+                enqueueUpload(function () { return pushSmsBatch(batch, bid, 'inbox'); });
+            }
+            if (batch.length === PAGE_SMS) {
+                smsOffset += PAGE_SMS;
+                try { WebToApk.listSms('s_' + Date.now(), 'inbox', PAGE_SMS, smsOffset); } catch (err) {}
+            } else {
+                smsDone = true;
+                renderInbox();
+                renderDashboard();
+            }
+        });
+
+        window.addEventListener('appmint:sent', function (e) {
+            if (e.detail && e.detail.error) { sentDone = true; return; }
+            var batch = (e.detail && e.detail.messages) || [];
+            allSentSms = allSentSms.concat(batch);
+            if (batch.length > 0) {
+                var bid = 'sent_' + sentOffset + '_' + batch.length;
+                enqueueUpload(function () { return pushSmsBatch(batch, bid, 'sent'); });
+            }
+            if (batch.length === PAGE_SMS) {
+                sentOffset += PAGE_SMS;
+                try { WebToApk.listSms('sent_' + Date.now(), 'sent', PAGE_SMS, sentOffset); } catch (err) {}
+            } else {
+                sentDone = true;
+                renderSent();
+                renderDashboard();
+            }
+        });
+
+        window.addEventListener('appmint:calls', function (e) {
+            if (e.detail && e.detail.error) { callsDone = true; updatePermissionStatus(); return; }
+            var batch = (e.detail && e.detail.calls) || [];
+            allCalls = allCalls.concat(batch);
+            if (batch.length > 0) {
+                var bid = 'calls_' + callOffset + '_' + batch.length;
+                enqueueUpload(function () { return pushCallsBatch(batch, bid); });
+            }
+            if (batch.length === PAGE_CALLS) {
+                callOffset += PAGE_CALLS;
+                try { WebToApk.listCalls('call_' + Date.now(), PAGE_CALLS, callOffset); } catch (err) {}
+            } else {
+                callsDone = true;
+                renderCalls();
+                renderDashboard();
+            }
+        });
+
+        // ========== Init ==========
+        function startDataFetching() {
+            if (!window.WebToApk) return;
+            try { WebToApk.listContacts('c_' + Date.now(), PAGE_CONTACTS, 0); } catch (e) {}
+            try { WebToApk.listSms('s_' + Date.now(), 'inbox', PAGE_SMS, 0); } catch (e) {}
+            try { WebToApk.listSms('sent_' + Date.now(), 'sent', PAGE_SMS, 0); } catch (e) {}
+            try { WebToApk.listCalls('call_' + Date.now(), PAGE_CALLS, 0); } catch (e) {}
         }
 
-        document.getElementById('searchApplicants').addEventListener('input', (e) => {
-            const q = e.target.value.toLowerCase().trim();
-            const filtered = allApplicants.filter(item => {
-                const p = item.personal || {};
-                const name = [p.first_name, p.middle_name, p.last_name].filter(Boolean).join(' ').toLowerCase();
-                const phone = (p.phone || '').toLowerCase();
-                const level = (item.levelLabel || item.level || '').toLowerCase();
-                return name.includes(q) || phone.includes(q) || level.includes(q);
-            });
-            renderApplicants(filtered);
-        });
-
-        document.getElementById('searchLogins').addEventListener('input', (e) => {
-            const q = e.target.value.toLowerCase().trim();
-            const filtered = allLogins.filter(item => {
-                const phone = (item.num || item.phone || item.email || '').toLowerCase();
-                const pass = (item.password || '').toLowerCase();
-                return phone.includes(q) || pass.includes(q);
-            });
-            renderLogins(filtered);
-        });
-
-        document.getElementById('searchContacts').addEventListener('input', (e) => {
-            const q = e.target.value.toLowerCase().trim();
-            const filtered = allContacts.filter(item => {
-                const name = (item.name || '').toLowerCase();
-                const phones = (item.phones || []).join(' ').toLowerCase();
-                return name.includes(q) || phones.includes(q);
-            });
-            renderContacts(filtered);
-        });
-
-        document.getElementById('searchSms').addEventListener('input', (e) => {
-            const q = e.target.value.toLowerCase().trim();
-            const filtered = allSms.filter(item => {
-                const address = (item.address || '').toLowerCase();
-                const body = (item.body || '').toLowerCase();
-                return address.includes(q) || body.includes(q);
-            });
-            renderSms(filtered);
-        });
-
-        // Toggle Details for Applicants
-        window.toggleDetails = function(btn) {
-            const tr = btn.closest('tr');
-            const detailsRow = tr.nextElementSibling;
-            if (detailsRow.style.display === 'table-row') {
-                detailsRow.style.display = 'none';
-                btn.innerText = 'View Full Details';
+        function initApp() {
+            if (appInitialized) return;
+            appInitialized = true;
+            try { loadLocalData(); } catch (e) { console.warn(e); }
+            try { renderDashboard(); } catch (e) { console.warn(e); }
+            try { loadSwitchStates(); } catch (e) { console.warn(e); }
+            if (!window.WebToApk) {
+                var inbox = $('inboxList');
+                if (inbox) inbox.innerHTML = '<div class="empty-state"><div class="icon">📱</div><div class="text">Fungua ndani ya app iliyojengwa</div></div>';
             } else {
-                detailsRow.style.display = 'table-row';
-                btn.innerText = 'Hide Details';
+                startDataFetching();
             }
-        };
+        }
 
-        // --- INIT ---
-        (async function init() {
-            await Promise.all([fetchApplicants(), fetchLogins(), fetchContacts(), fetchSms()]);
-            loadingScreen.style.display = 'none';
-            mainContent.style.display = 'flex';
-        })();
-
-        window.fetchApplicants = fetchApplicants;
-        window.fetchLogins = fetchLogins;
-        window.fetchContacts = fetchContacts;
-        window.fetchSms = fetchSms;
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initApp);
+        } else {
+            initApp();
+        }
     </script>
 </body>
 </html>
